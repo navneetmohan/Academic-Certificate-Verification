@@ -1,27 +1,23 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  withCredentials: true,
 });
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Don't auto-redirect on verification page errors
-      if (!window.location.pathname.startsWith('/verify')) {
-        localStorage.removeItem('auth_token');
+      const publicPaths = ['/verify', '/login', '/'];
+      const isPublic = publicPaths.some((p) =>
+        p === '/' ? window.location.pathname === '/' : window.location.pathname.startsWith(p)
+      );
+      if (!isPublic) {
         localStorage.removeItem('auth_user');
+        window.dispatchEvent(new Event('certledger:unauthorized'));
       }
     }
     return Promise.reject(error);
@@ -31,25 +27,41 @@ api.interceptors.response.use(
 export const authService = {
   async login(email, password) {
     const res = await api.post('/auth/login', { email, password });
-    localStorage.setItem('auth_token', res.data.access_token);
     localStorage.setItem('auth_user', JSON.stringify(res.data.institution));
     return res.data;
   },
   async getMe() {
     const res = await api.get('/auth/me');
+    localStorage.setItem('auth_user', JSON.stringify(res.data));
     return res.data;
   },
-  logout() {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+  async logout() {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Ignore network errors on logout
+    } finally {
+      localStorage.removeItem('auth_user');
+    }
+  },
+  async changePassword(currentPassword, newPassword) {
+    const res = await api.post('/auth/change-password', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+    return res.data;
   },
   getCurrentUser() {
-    const user = localStorage.getItem('auth_user');
-    return user ? JSON.parse(user) : null;
+    try {
+      const user = localStorage.getItem('auth_user');
+      return user ? JSON.parse(user) : null;
+    } catch {
+      return null;
+    }
   },
   isAuthenticated() {
-    return !!localStorage.getItem('auth_token');
-  }
+    return !!this.getCurrentUser();
+  },
 };
 
 export const certificateService = {
@@ -57,8 +69,8 @@ export const certificateService = {
     const res = await api.post('/certificates', certificateData);
     return res.data;
   },
-  async list() {
-    const res = await api.get('/certificates');
+  async list(params = {}) {
+    const res = await api.get('/certificates', { params });
     return res.data;
   },
   async get(id) {
@@ -75,15 +87,15 @@ export const certificateService = {
   },
   getDownloadUrl(id) {
     return `${API_BASE_URL}/certificates/${id}/download`;
-  }
+  },
 };
 
 export const verifyService = {
   async verifyById(certificateId) {
-    const res = await api.get(`/verify/${certificateId}`);
+    const res = await api.get(`/verify/${encodeURIComponent(certificateId)}`);
     return res.data;
   },
-  async verifyFile(file, certificateId = null) {
+  async verifyFile(file, certificateId = null, onUploadProgress = null) {
     const formData = new FormData();
     formData.append('file', file);
     if (certificateId) {
@@ -93,27 +105,54 @@ export const verifyService = {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      onUploadProgress,
     });
     return res.data;
   },
   async testTamper(certificateId) {
-    const res = await api.post(`/verify/tamper-test/${certificateId}`);
+    const res = await api.post(`/verify/tamper-test/${encodeURIComponent(certificateId)}`);
     return res.data;
-  }
+  },
 };
 
 export const blockchainService = {
+  async getStatus() {
+    const res = await api.get('/blockchain/status');
+    return res.data;
+  },
+  async listTransactions(params = {}) {
+    const res = await api.get('/blockchain/transactions', { params });
+    return res.data;
+  },
   async getTransaction(txHash) {
     const res = await api.get(`/blockchain/transaction/${txHash}`);
     return res.data;
-  }
+  },
 };
 
 export const statsService = {
   async getDashboardStats() {
     const res = await api.get('/stats');
     return res.data;
-  }
+  },
+};
+
+export const activityService = {
+  async list(params = {}) {
+    const res = await api.get('/activity', { params });
+    return res.data;
+  },
+};
+
+export const institutionService = {
+  async get() {
+    const res = await api.get('/institution');
+    return res.data;
+  },
+  async update(data) {
+    const res = await api.patch('/institution', data);
+    return res.data;
+  },
 };
 
 export default api;

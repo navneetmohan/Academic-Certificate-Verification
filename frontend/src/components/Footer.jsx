@@ -1,89 +1,59 @@
 import React from 'react';
-import { Shield, BookOpen, Layers, Award, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950/80 text-slate-400 py-12">
+    <footer className="border-t border-slate-200 bg-white text-slate-600 py-10 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand Col */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white font-bold text-lg">
-              <Shield className="w-5 h-5 text-brand-400" />
-              <span>CertLedger Protocol</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-100">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-[#14213D] font-bold text-base">
+              <ShieldCheck className="w-5 h-5 text-brand-600" />
+              <span>CertLedger</span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Decentralized academic credential integrity verification system powered by Ethereum smart contracts, 
-              deterministic SHA-256 cryptographic hashing, and off-chain PII protection.
+            <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
+              Hybrid on-chain/off-chain academic credential verification platform.
+              Cryptographic SHA-256 fingerprints anchored on Ethereum EVM smart contracts
+              while keeping student PII strictly off-chain.
             </p>
           </div>
 
-          {/* Architecture Principles */}
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">
-              Hybrid Architecture
+            <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-3">
+              Verification & Access
             </h4>
             <ul className="space-y-2 text-xs">
-              <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
-                <span>On-Chain: Minimum SHA-256 Hash Record</span>
+              <li>
+                <Link to="/verify" className="hover:text-brand-600 transition-colors">
+                  Public Verification Portal
+                </Link>
               </li>
-              <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>Off-Chain: Student Privacy & Metadata</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                <span>Smart Contract: Ownable & Role-Protected</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
-                <span>Tamper-Evident SHA-256 Avalanche</span>
+              <li>
+                <Link to="/login" className="hover:text-brand-600 transition-colors">
+                  Institution Admin Portal
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* SDG Alignment */}
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">
-              UN SDG Alignment
+            <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-3">
+              Architecture Standards
             </h4>
-            <div className="space-y-2">
-              <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                <span className="text-[11px] font-bold text-brand-300 block">SDG 4: Quality Education</span>
-                <span className="text-[10px] text-slate-400">Guarantees verifiable authenticity of degrees</span>
-              </div>
-              <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                <span className="text-[11px] font-bold text-emerald-300 block">SDG 9: Industry & Innovation</span>
-                <span className="text-[10px] text-slate-400">Modern blockchain-based digital infrastructure</span>
-              </div>
-              <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                <span className="text-[11px] font-bold text-indigo-300 block">SDG 16: Strong Institutions</span>
-                <span className="text-[10px] text-slate-400">Combats fraudulent academic credential forgery</span>
-              </div>
-            </div>
-          </div>
-
-          {/* System Spec */}
-          <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">
-              Technical Environment
-            </h4>
-            <ul className="space-y-1.5 text-xs font-mono">
-              <li className="text-slate-300">Hardhat Local Node (31337)</li>
-              <li className="text-slate-300">Solidity ^0.8.20 (Paris EVM)</li>
-              <li className="text-slate-300">FastAPI 0.111 / Web3.py</li>
-              <li className="text-slate-300">React 18 / Tailwind CSS</li>
+            <ul className="space-y-1.5 text-xs text-slate-500">
+              <li>SHA-256 (FIPS 180-4) Document Fingerprinting</li>
+              <li>Solidity ^0.8.20 Smart Contract Registry</li>
+              <li>Zero-PII On-Chain Privacy Model</li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© 2026 Academic Certificate Verification System. Built for educational demonstration & defense.</p>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span className="text-slate-400 font-mono">Blockchain Ready: Hardhat Localnet</span>
-          </div>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+          <p>© {new Date().getFullYear()} CertLedger Academic Credential Verification Platform.</p>
+          <span className="font-mono text-[11px] text-slate-400">
+            EVM Smart Contract Verification
+          </span>
         </div>
       </div>
     </footer>

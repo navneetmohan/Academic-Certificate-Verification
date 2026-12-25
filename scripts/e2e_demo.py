@@ -66,7 +66,7 @@ def main():
 
     # 4. Download Generated PDF
     log_step(4, "Download Issued PDF Credential")
-    res = requests.get(f"{BASE_URL}/api/certificates/{cert_id}/download")
+    res = requests.get(f"{BASE_URL}/api/certificates/{cert_id}/download", headers=headers)
     assert res.status_code == 200, f"Download failed: {res.text}"
     original_pdf_bytes = res.content
     print(f"[✓] Downloaded PDF ({len(original_pdf_bytes)} bytes)")

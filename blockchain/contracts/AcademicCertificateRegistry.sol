@@ -45,6 +45,7 @@ contract AcademicCertificateRegistry is Ownable {
     error CertificateNotFound(string certificateId);
     error CertificateAlreadyRevoked(string certificateId);
     error InvalidCertificateHash();
+    error InvalidCertificateId();
     error InvalidIssuerAddress();
 
     modifier onlyAuthorizedIssuer() {
@@ -100,6 +101,9 @@ contract AcademicCertificateRegistry is Ownable {
         string calldata _certificateId,
         bytes32 _certificateHash
     ) external onlyAuthorizedIssuer {
+        if (bytes(_certificateId).length == 0) {
+            revert InvalidCertificateId();
+        }
         if (_certificateHash == bytes32(0)) {
             revert InvalidCertificateHash();
         }

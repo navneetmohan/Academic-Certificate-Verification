@@ -7,34 +7,41 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0f7ff',
-          100: '#e0effe',
-          200: '#bae0fd',
-          300: '#7cc8fc',
-          400: '#36abf8',
-          500: '#0c8fe9',
-          600: '#0271c7',
-          700: '#035aa1',
-          800: '#074c85',
-          900: '#0c406e',
-          950: '#082849',
-        },
         navy: {
-          800: '#0f2744',
-          900: '#0a192f',
-          950: '#060d19',
+          50: '#f1f4f9',
+          100: '#dfe6f1',
+          200: '#c3d0e6',
+          700: '#1e325c',
+          800: '#192a4d',
+          900: '#14213D',
+          950: '#0d1629',
+        },
+        brand: {
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          300: '#93c5fd',
+          400: '#60a5fa',
+          500: '#3b82f6',
+          600: '#2563EB',
+          700: '#1d4ed8',
+          800: '#1e40af',
+          900: '#1e3a8a',
         },
         gold: {
-          400: '#e5b945',
-          500: '#c59b27',
-          600: '#9d7616',
+          400: '#d4a843',
+          500: '#b8860b',
+          600: '#926908',
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['Merriweather', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 3px 0 rgb(15 23 42 / 0.05), 0 1px 2px -1px rgb(15 23 42 / 0.05)',
+        'card-hover': '0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.04)',
       }
     },
   },

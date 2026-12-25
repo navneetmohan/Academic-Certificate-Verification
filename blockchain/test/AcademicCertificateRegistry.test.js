@@ -102,6 +102,14 @@ describe("AcademicCertificateRegistry", function () {
           .issueCertificate("CERT-ZERO", ethers.ZeroHash)
       ).to.be.revertedWithCustomError(registry, "InvalidCertificateHash");
     });
+
+    it("Should revert if certificate ID is empty", async function () {
+      await expect(
+        registry
+          .connect(authorizedIssuer)
+          .issueCertificate("", validCertHash)
+      ).to.be.revertedWithCustomError(registry, "InvalidCertificateId");
+    });
   });
 
   describe("Certificate Verification", function () {
