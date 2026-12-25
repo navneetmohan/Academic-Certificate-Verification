@@ -47,10 +47,24 @@ def test_auth_login_invalid_password():
 
 
 def test_protected_routes_require_auth():
-    assert client.get("/api/certificates").status_code == 401
-    assert client.get("/api/stats").status_code == 401
-    assert client.get("/api/activity").status_code == 401
-    assert client.get("/api/institution").status_code == 401
+    anon_client = TestClient(app)
+    assert anon_client.get("/api/certificates").status_code == 401
+    assert anon_client.get("/api/stats").status_code == 401
+    assert anon_client.get("/api/activity").status_code == 401
+    assert anon_client.get("/api/institution").status_code == 401
+
+
+def test_auth_logout_clears_cookie():
+    c = TestClient(app)
+    res = c.post(
+        "/api/auth/login",
+        json={"email": "admin@university.edu", "password": "adminpassword123"},
+    )
+    assert res.status_code == 200
+    assert c.get("/api/auth/me").status_code == 200
+    logout_res = c.post("/api/auth/logout")
+    assert logout_res.status_code == 200
+    assert c.get("/api/auth/me").status_code == 401
 
 
 def test_get_current_user_authenticated():

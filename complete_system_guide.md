@@ -109,28 +109,30 @@ Verification can be performed without logging in using three distinct methods:
 
 ## 4. Key Features Breakdown
 
-### 1. Registrar Command Center (Dashboard)
-- **Real-Time KPIs**: Total certificates issued, active valid certificates, revoked certificates, and live blockchain node health.
-- **Recent Issuances Table**: Quick-view of recently minted certificates with student names, degree titles, block numbers, and direct actions.
+### 1. Institution Overview (Dashboard)
+- **Real-Time KPIs**: Total certificates issued, active valid certificates, revoked certificates, issued this month, total blockchain transactions, and institution authorization status.
+- **Analytics Charts**: Monthly issuance trends, status distribution, and top degree distribution powered by Recharts.
+- **Recent Operations**: Live feed of issuance, verification, revocation, and authentication events.
 
 ### 2. Certificate Issuance Studio
-- **Guided Form**: Fields for Student Full Name, Student ID, Degree (Bachelor, Master, Doctorate, Diploma), Academic Department, Graduation Year, Certificate Type, and Honors/Remarks.
-- **Live Diploma Preview**: Real-time visualization of what the certificate will look like before committing it to the blockchain.
-- **Automatic Blockchain Signing**: Single-click submission signs the Ethereum transaction in the background, returning block number, gas used, and transaction hash.
+- **Guided Form**: Fields for Student Full Name, Student ID, Degree, Academic Department, Institution, Graduation Year, Certificate Type, Issue Date, and Additional Remarks.
+- **Live Diploma Preview**: Real-time visualization with an embedded QR code before committing to the blockchain.
+- **Atomic Blockchain-First Issuance**: Generates PDF, computes SHA-256, signs and confirms the smart contract transaction, and only persists to the database upon on-chain confirmation.
 
-### 3. All Certificates Registry
-- Search and filter by Student Name, Degree, or Certificate ID.
-- One-click PDF download for students or administration.
-- View detailed metadata and blockchain receipt.
-- Immediate Revocation action for authorized administrators.
+### 3. Certificate Registry
+- Server-side paginated, searchable, and sortable directory with status, degree, and date-range filters.
+- One-click PDF download, detailed proof inspection, and on-chain revocation.
 
 ### 4. Public Multi-Modal Verification Portal
-- **Verification by ID**: For fast status checks.
-- **Verification by PDF**: For rigorous cryptographic file audits.
-- **Interactive Tamper Demonstration**: A dedicated sandbox where users can deliberately alter certificate bytes and witness the cryptographic mismatch in real time.
+- **Verification by ID**: Fast on-chain status lookup.
+- **Verification by PDF**: Drag-and-drop upload with server-side SHA-256 computation.
+- **QR Code Verification**: Direct mobile-friendly verification at `/verify/{certificate_id}`.
+- **Six Distinct States**: `VERIFIED AND VALID`, `REVOKED`, `TAMPERED / HASH MISMATCH`, `CERTIFICATE NOT FOUND`, `BLOCKCHAIN UNAVAILABLE`, and `VERIFICATION ERROR`.
 
-### 5. Detailed Blockchain Inspector
-- Displays exact block number, Ethereum transaction hash, contract address, issuing wallet address, and cryptographic SHA-256 digest for audit readiness.
+### 5. Blockchain Explorer, Institution Management, Activity Logs & Settings
+- **Blockchain Explorer**: Network telemetry, chain ID, block number, contract address, transaction history, live receipt inspection, and configurable external block explorer links.
+- **Institution Management**: Profile management and live on-chain `isAuthorizedIssuer` verification.
+- **Activity Logs & Settings**: Filterable audit trail and administrator password management.
 
 ---
 
@@ -171,7 +173,7 @@ Deployment info saved to backend: contract_data.json
 #### Terminal 2 — FastAPI Backend Engine
 ```powershell
 cd z:\Blockchain_Project\backend
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 *You will see:*

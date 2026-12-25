@@ -50,6 +50,11 @@
     },
     {
       "inputs": [],
+      "name": "InvalidCertificateId",
+      "type": "error"
+    },
+    {
+      "inputs": [],
       "name": "InvalidIssuerAddress",
       "type": "error"
     },
@@ -415,5 +420,5 @@
       "type": "function"
     }
   ],
-  "deployedAt": "2026-09-28T04:20:16.984Z"
+  "deployedAt": "2026-12-25T15:58:56.561Z"
 }

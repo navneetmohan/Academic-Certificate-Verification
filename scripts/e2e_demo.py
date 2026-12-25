@@ -1,5 +1,6 @@
 import sys
 import os
+import time
 import requests
 import json
 
@@ -45,7 +46,7 @@ def main():
     log_step(3, "Issue Academic Certificate on Blockchain")
     student_payload = {
         "student_name": "Sophia Elena Martinez",
-        "student_id": "MSU-CS-2026-042",
+        "student_id": f"MSU-E2E-{int(time.time())}",
         "degree": "Bachelor of Science in Computer Science & Engineering",
         "department": "School of Computing & Information Systems",
         "institution_name": "Metropolitan State University",
