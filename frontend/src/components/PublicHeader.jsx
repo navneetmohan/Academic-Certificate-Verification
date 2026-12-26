@@ -13,17 +13,12 @@ export default function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-[#14213D] flex items-center justify-center shadow-sm">
-            <ShieldCheck className="w-5 h-5 text-white" />
+          <div className="w-8 h-8 rounded-lg bg-[#14213D] flex items-center justify-center shadow-sm">
+            <ShieldCheck className="w-4 h-4 text-white" />
           </div>
-          <div>
-            <span className="font-bold text-lg text-[#14213D] tracking-tight">CertLedger</span>
-            <span className="hidden sm:inline-block ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
-              Credential Verification
-            </span>
-          </div>
+          <span className="font-bold text-lg text-[#14213D] tracking-tight">CertLedger</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
@@ -35,7 +30,7 @@ export default function PublicHeader() {
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            Platform
+            Home
           </Link>
           <Link
             to="/verify"
@@ -45,25 +40,19 @@ export default function PublicHeader() {
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            Verify Credential
+            Verify Certificate
           </Link>
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated ? (
-            <Link to="/dashboard" className="btn-primary">
-              Open Dashboard
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          ) : (
-            <Link to="/login" className="btn-primary">
-              Institution Sign In
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          )}
+        <div className="hidden md:flex items-center">
+          <Link to={isAuthenticated ? '/dashboard' : '/login'} className="btn-primary">
+            {isAuthenticated ? 'Open Dashboard' : 'Institution Login'}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
         <button
+          type="button"
           onClick={() => setMobileOpen((o) => !o)}
           className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
           aria-label="Toggle menu"
@@ -79,21 +68,21 @@ export default function PublicHeader() {
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
-            Platform
+            Home
           </Link>
           <Link
             to="/verify"
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
-            Verify Credential
+            Verify Certificate
           </Link>
           <Link
             to={isAuthenticated ? '/dashboard' : '/login'}
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2 mt-2 text-center rounded-lg text-sm font-medium bg-brand-600 text-white"
           >
-            {isAuthenticated ? 'Open Dashboard' : 'Institution Sign In'}
+            {isAuthenticated ? 'Open Dashboard' : 'Institution Login'}
           </Link>
         </div>
       )}

@@ -1,46 +1,74 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Download, ArrowLeft, Share2, Check, ExternalLink, ShieldCheck } from 'lucide-react';
-import { certificateService } from '../services/api';
-import BlockchainProofCard from '../components/BlockchainProofCard';
+import { Download, ArrowLeft, ShieldCheck, ShieldAlert, Copy, Check } from 'lucide-react';
+import { certificateService, blockchainService } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
+import ExpandableDetails from '../components/ExpandableDetails';
+import ConfirmationDialog from '../components/ConfirmationDialog';
+import LoadingState from '../components/LoadingState';
 
 export default function CertificateDetailPage() {
   const { id } = useParams();
   const [cert, setCert] = useState(null);
+  const [networkName, setNetworkName] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const [revoking, setRevoking] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
 
   useEffect(() => {
+    let active = true;
     async function loadCert() {
       setLoading(true);
       try {
-        const data = await certificateService.get(id);
-        setCert(data);
+        const [certData, netData] = await Promise.all([
+          certificateService.get(id),
+          blockchainService.getStatus().catch(() => null),
+        ]);
+        if (!active) return;
+        setCert(certData);
+        setNetworkName(netData?.network_name || 'Ethereum EVM');
       } catch (err) {
-        setError(err.response?.data?.detail || 'Certificate not found or unauthorized.');
+        if (!active) return;
+        setError(err.response?.data?.detail || 'Certificate not found.');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadCert();
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  const copyVerifyLink = () => {
-    const url = `${window.location.origin}/verify/${id}`;
-    navigator.clipboard.writeText(url);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleRevoke = async () => {
+    setRevoking(true);
+    try {
+      const updated = await certificateService.revoke(id);
+      setCert(updated);
+      setConfirmRevoke(false);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to revoke certificate.');
+    } finally {
+      setRevoking(false);
+    }
+  };
+
+  const copyText = (val, key) => {
+    if (!val) return;
+    navigator.clipboard.writeText(val);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
   };
 
   if (loading) {
-    return <div className="py-20 text-center text-slate-500 text-sm">Loading certificate details...</div>;
+    return <LoadingState message="Loading certificate..." />;
   }
 
   if (error || !cert) {
     return (
-      <div className="max-w-lg mx-auto py-20 text-center space-y-3">
+      <div className="max-w-lg mx-auto py-16 text-center space-y-3">
         <h2 className="text-lg font-bold text-slate-900">Certificate Unavailable</h2>
         <p className="text-xs text-slate-500">{error}</p>
         <Link to="/certificates" className="text-brand-600 text-xs font-semibold hover:underline">
@@ -51,100 +79,160 @@ export default function CertificateDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-4xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           to="/certificates"
-          className="text-xs text-slate-600 hover:text-slate-900 flex items-center gap-1.5 font-medium"
+          className="text-xs text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 font-medium"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Certificate Registry
+          Back to Registry
         </Link>
-        <div className="flex items-center gap-2.5">
-          <button type="button" onClick={copyVerifyLink} className="btn-secondary text-xs py-1.5">
-            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-            {copiedLink ? 'Link Copied' : 'Share Verification Link'}
-          </button>
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <a
             href={certificateService.getDownloadUrl(cert.certificate_id)}
             target="_blank"
             rel="noreferrer"
-            className="btn-primary text-xs py-1.5"
+            className="btn-primary text-xs py-2"
           >
             <Download className="w-3.5 h-3.5" />
-            Download PDF
+            Download Certificate
           </a>
+          <Link to={`/verify/${cert.certificate_id}`} className="btn-secondary text-xs py-2">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Verify Certificate
+          </Link>
+          {!cert.revoked && (
+            <button
+              type="button"
+              onClick={() => setConfirmRevoke(true)}
+              className="btn-secondary text-xs py-2 text-amber-700 border-amber-300 hover:bg-amber-50"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              Revoke Certificate
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Overview Card */}
+      {/* Primary Certificate Info */}
       <div className="enterprise-card p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
+            <div className="flex items-center gap-2.5 mb-1">
               <span className="font-mono text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded border border-brand-200">
                 {cert.certificate_id}
               </span>
               <StatusBadge revoked={cert.revoked} />
             </div>
             <h1 className="text-2xl font-bold text-[#14213D] tracking-tight">{cert.student_name}</h1>
-            <p className="text-xs text-slate-500 mt-0.5 font-mono">
-              Student ID: {cert.student_id} • {cert.institution_name}
-            </p>
-          </div>
-
-          <div className="sm:text-right">
-            <span className="text-[11px] text-slate-400 uppercase font-semibold block">Issue Date</span>
-            <span className="text-sm font-semibold text-slate-900">{cert.issue_date}</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-            <span className="text-slate-500 block mb-1">Degree Title</span>
-            <span className="text-slate-900 font-semibold">{cert.degree}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <span className="text-slate-400 block mb-0.5">Student ID</span>
+            <span className="font-mono font-medium text-slate-900">{cert.student_id}</span>
           </div>
-          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-            <span className="text-slate-500 block mb-1">Department</span>
-            <span className="text-slate-900 font-medium">{cert.department}</span>
+          <div>
+            <span className="text-slate-400 block mb-0.5">Degree</span>
+            <span className="font-semibold text-slate-900">{cert.degree}</span>
           </div>
-          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-            <span className="text-slate-500 block mb-1">Graduation Year</span>
-            <span className="text-slate-900 font-semibold">Class of {cert.graduation_year}</span>
+          <div>
+            <span className="text-slate-400 block mb-0.5">Department</span>
+            <span className="font-medium text-slate-900">{cert.department}</span>
           </div>
-        </div>
-
-        {cert.remarks && (
-          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-            <span className="text-slate-500 block mb-1">Additional Remarks</span>
-            <span className="text-slate-800">{cert.remarks}</span>
+          <div>
+            <span className="text-slate-400 block mb-0.5">Institution</span>
+            <span className="font-medium text-slate-900">{cert.institution_name}</span>
           </div>
-        )}
-
-        <div className="p-4 rounded-lg bg-brand-50/60 border border-brand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-brand-600 shrink-0" />
-            <div>
-              <h4 className="text-xs font-bold text-slate-900">Public Verification Link</h4>
-              <p className="text-[11px] text-slate-600">
-                Third parties can verify this credential without logging in.
-              </p>
+          <div>
+            <span className="text-slate-400 block mb-0.5">Graduation Year</span>
+            <span className="font-medium text-slate-900">{cert.graduation_year}</span>
+          </div>
+          <div>
+            <span className="text-slate-400 block mb-0.5">Issue Date</span>
+            <span className="font-medium text-slate-900">{cert.issue_date}</span>
+          </div>
+          {cert.remarks && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <span className="text-slate-400 block mb-0.5">Remarks</span>
+              <span className="text-slate-800">{cert.remarks}</span>
             </div>
-          </div>
-          <Link to={`/verify/${cert.certificate_id}`} className="btn-primary text-xs py-1.5 shrink-0">
-            Open Public Portal
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+          )}
         </div>
       </div>
 
-      <BlockchainProofCard
-        certificateHash={cert.certificate_hash}
-        blockchainTxHash={cert.blockchain_tx_hash}
-        issuerAddress={cert.issuer_wallet}
-        issuedAt={Math.floor(new Date(cert.created_at).getTime() / 1000)}
-        issuedAtIso={cert.created_at}
-        blockNumber={cert.block_number}
+      {/* Collapsible Advanced Technical Details */}
+      <ExpandableDetails title="Advanced Technical Details">
+        <div className="space-y-3 text-xs font-mono">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="font-sans font-medium">SHA-256 Fingerprint</span>
+              <button
+                type="button"
+                onClick={() => copyText(cert.certificate_hash, 'hash')}
+                className="inline-flex items-center gap-1 hover:text-slate-900 font-sans"
+              >
+                {copiedKey === 'hash' ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                {copiedKey === 'hash' ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            <p className="text-slate-800 break-all">{cert.certificate_hash}</p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="font-sans font-medium">Blockchain Transaction Hash</span>
+              <button
+                type="button"
+                onClick={() => copyText(cert.blockchain_tx_hash, 'tx')}
+                className="inline-flex items-center gap-1 hover:text-slate-900 font-sans"
+              >
+                {copiedKey === 'tx' ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                {copiedKey === 'tx' ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            <p className="text-slate-800 break-all">{cert.blockchain_tx_hash}</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="font-sans text-slate-400 block mb-0.5">Block Number</span>
+              <span className="text-slate-900">#{cert.block_number ?? 'Confirmed'}</span>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="font-sans text-slate-400 block mb-0.5">Blockchain Network</span>
+              <span className="font-sans text-slate-900">{networkName}</span>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="font-sans text-slate-400 block mb-0.5">Issuer Wallet</span>
+              <span className="text-slate-900 truncate block" title={cert.issuer_wallet}>
+                {cert.issuer_wallet || 'Registered Issuer'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </ExpandableDetails>
+
+      <ConfirmationDialog
+        open={confirmRevoke}
+        title="Revoke Certificate?"
+        subtitle="This action cannot be undone."
+        message={`Are you sure you want to revoke ${cert.certificate_id}? Future verifications will display this certificate as Revoked.`}
+        confirmLabel="Confirm Revocation"
+        loading={revoking}
+        onConfirm={handleRevoke}
+        onCancel={() => setConfirmRevoke(false)}
       />
     </div>
   );

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import StatusBadge from '../components/StatusBadge';
-import VerificationResultCard from '../components/VerificationResultCard';
+import VerificationResult from '../components/VerificationResult';
 import LoginPage from '../pages/LoginPage';
 import VerifyPage from '../pages/VerifyPage';
 import { authService, verifyService } from '../services/api';
@@ -19,34 +19,31 @@ vi.mock('../services/api', () => ({
     verifyFile: vi.fn(),
     testTamper: vi.fn(),
   },
-  blockchainService: {
-    getTransaction: vi.fn(),
-  },
 }));
 
 describe('StatusBadge', () => {
-  it('renders VALID, REVOKED, INVALID, NOT_FOUND, and BLOCKCHAIN_UNAVAILABLE states', () => {
+  it('renders Valid, Revoked, Tampered, Not Found, and Unavailable states', () => {
     const { rerender } = render(<StatusBadge status="VALID" />);
-    expect(screen.getByText('VALID')).toBeInTheDocument();
+    expect(screen.getByText('Valid')).toBeInTheDocument();
 
     rerender(<StatusBadge status="REVOKED" />);
-    expect(screen.getByText('REVOKED')).toBeInTheDocument();
+    expect(screen.getByText('Revoked')).toBeInTheDocument();
 
     rerender(<StatusBadge status="INVALID" />);
-    expect(screen.getByText('TAMPERED / INVALID')).toBeInTheDocument();
+    expect(screen.getByText('Tampered')).toBeInTheDocument();
 
     rerender(<StatusBadge status="NOT_FOUND" />);
-    expect(screen.getByText('NOT FOUND')).toBeInTheDocument();
+    expect(screen.getByText('Not Found')).toBeInTheDocument();
 
     rerender(<StatusBadge status="BLOCKCHAIN_UNAVAILABLE" />);
-    expect(screen.getByText('NODE UNAVAILABLE')).toBeInTheDocument();
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
   });
 });
 
-describe('VerificationResultCard', () => {
-  it('displays 4-pillar trust breakdown for a VALID certificate', () => {
+describe('VerificationResult', () => {
+  it('displays VERIFIED status and expandable verification details', () => {
     render(
-      <VerificationResultCard
+      <VerificationResult
         result={{
           status: 'VALID',
           is_authentic: true,
@@ -59,25 +56,26 @@ describe('VerificationResultCard', () => {
           institution_name: 'Metropolitan State University',
           degree: 'B.S. Computer Science',
           graduation_year: 2026,
-          issue_date: '2026-05-15',
           onchain_hash: '0x' + 'a'.repeat(64),
           tx_hash: '0x' + 'b'.repeat(64),
-          issuer_address: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
           block_number: 12,
+          verified_at: '2026-05-15T10:00:00Z',
           message: 'Authenticity verified.',
         }}
       />
     );
-    expect(screen.getByText('VERIFIED AND VALID')).toBeInTheDocument();
-    expect(screen.getByText('Hash Verified')).toBeInTheDocument();
-    expect(screen.getByText('Authorized Issuer')).toBeInTheDocument();
-    expect(screen.getByText('Not Revoked')).toBeInTheDocument();
+    expect(screen.getByText('CERTIFICATE VERIFIED')).toBeInTheDocument();
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.queryByText('Document Integrity')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /view verification details/i }));
+    expect(screen.getByText('Document Integrity')).toBeInTheDocument();
+    expect(screen.getByText('Authorized')).toBeInTheDocument();
   });
 
-  it('displays BLOCKCHAIN UNAVAILABLE state without claiming verified', () => {
+  it('displays VERIFICATION UNAVAILABLE without claiming verified', () => {
     render(
-      <VerificationResultCard
+      <VerificationResult
         result={{
           status: 'BLOCKCHAIN_UNAVAILABLE',
           is_authentic: false,
@@ -89,8 +87,8 @@ describe('VerificationResultCard', () => {
         }}
       />
     );
-    expect(screen.getByText('BLOCKCHAIN UNAVAILABLE')).toBeInTheDocument();
-    expect(screen.queryByText('VERIFIED AND VALID')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'VERIFICATION UNAVAILABLE' })).toBeInTheDocument();
+    expect(screen.queryByText('CERTIFICATE VERIFIED')).not.toBeInTheDocument();
   });
 });
 
@@ -146,14 +144,13 @@ describe('VerifyPage', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /verify by id/i }));
     fireEvent.change(screen.getByPlaceholderText(/e\.g\. cert-2026-0001/i), {
       target: { value: 'CERT-9999-0001' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /verify certificate id/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^verify$/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('CERTIFICATE NOT FOUND')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'CERTIFICATE NOT FOUND' })).toBeInTheDocument();
     });
   });
 });

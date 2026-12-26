@@ -3,12 +3,14 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import PublicHeader from './components/PublicHeader';
 import Footer from './components/Footer';
 import AppShell from './components/AppShell';
+import LoadingState from './components/LoadingState';
 
-// Public pages (eager)
+// Public pages
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import VerifyPage from './pages/VerifyPage';
 import DirectVerifyPage from './pages/DirectVerifyPage';
+import AboutPage from './pages/AboutPage';
 
 // Admin pages (lazy-loaded)
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -21,15 +23,6 @@ const ActivityLogsPage = lazy(() => import('./pages/ActivityLogsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 import { authService } from './services/api';
-
-function PageLoader() {
-  return (
-    <div className="py-20 text-center text-sm text-slate-500">
-      <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-      Loading workspace...
-    </div>
-  );
-}
 
 function PublicLayout({ children }) {
   return (
@@ -47,7 +40,7 @@ function ProtectedRoute({ children }) {
   }
   return (
     <AppShell>
-      <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      <Suspense fallback={<LoadingState message="Loading workspace..." />}>{children}</Suspense>
     </AppShell>
   );
 }
@@ -61,6 +54,14 @@ export default function App() {
           element={
             <PublicLayout>
               <LandingPage />
+            </PublicLayout>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <PublicLayout>
+              <AboutPage />
             </PublicLayout>
           }
         />
